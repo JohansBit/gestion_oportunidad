@@ -17,5 +17,11 @@ data class OportunidadEntity(
     val potencial: String = "Medio",
     val estado: String = "Evento identificado",
     val fechaActualizacion: String = "",
-    val observaciones: String = ""
+    val observaciones: String = "",
+    val organizacion: String = "",
+    val contacto: String = "",
+    val resultadoActivacion: String = "",
+    val proximasAcciones: String = "",
+    val condiciones: String = "",
+    val evidencias: String = ""
 )

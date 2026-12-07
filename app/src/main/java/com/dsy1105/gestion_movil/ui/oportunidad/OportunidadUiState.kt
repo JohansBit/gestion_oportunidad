@@ -13,6 +13,12 @@ data class OportunidadFormState(
     val estado: String = "Evento identificado",
     val fechaActualizacion: String = "",
     val observaciones: String = "",
+    val organizacion: String = "",
+    val contacto: String = "",
+    val resultadoActivacion: String = "",
+    val proximasAcciones: String = "",
+    val condiciones: String = "",
+    val evidencias: String = "",
 
     // Mensajes de error de validación
     val nombreError: String? = null,

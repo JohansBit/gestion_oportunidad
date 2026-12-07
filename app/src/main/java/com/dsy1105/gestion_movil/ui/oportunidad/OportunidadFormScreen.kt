@@ -48,6 +48,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.TextButton
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.net.Uri
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,6 +62,14 @@ fun OportunidadFormScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+
+    val filePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            viewModel.onEvidenciasChanged(it.toString())
+        }
+    }
 
     LaunchedEffect(oportunidadId) {
         if (oportunidadId > 0L) {
@@ -304,6 +315,53 @@ fun OportunidadFormScreen(
                         singleLine = true
                     )
 
+                    // Organización
+                    OutlinedTextField(
+                        value = state.organizacion,
+                        onValueChange = viewModel::onOrganizacionChanged,
+                        label = { Text("Organización / Empresa") },
+                        placeholder = { Text("Ej: Empresa cliente S.A.") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+
+                    // Contacto
+                    OutlinedTextField(
+                        value = state.contacto,
+                        onValueChange = viewModel::onContactoChanged,
+                        label = { Text("Contacto") },
+                        placeholder = { Text("Ej: Nombre y teléfono del contacto") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+
+                    // Condiciones de Activación
+                    OutlinedTextField(
+                        value = state.condiciones,
+                        onValueChange = viewModel::onCondicionesChanged,
+                        label = { Text("Condiciones de Activación") },
+                        placeholder = { Text("Ej: Espacio techado, horario de carga") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+
+                    // Evidencias (Foto / Documento)
+                    OutlinedTextField(
+                        value = state.evidencias,
+                        onValueChange = viewModel::onEvidenciasChanged,
+                        label = { Text("Evidencias (Foto / Documento URI)") },
+                        placeholder = { Text("Adjunta un archivo o escribe la ruta") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+
+                    OutlinedButton(
+                        onClick = { filePickerLauncher.launch("*/*") },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("📎 Adjuntar Archivo (Foto / PDF)")
+                    }
+
                     // Fuente de información
                     OutlinedTextField(
                         value = state.fuente,
@@ -430,7 +488,47 @@ fun OportunidadFormScreen(
                 }
             }
 
-            // 4: Observaciones
+            // 4: Gestión de Activaciones y Resultados
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Gestión de Activaciones y Resultados",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    // Resultado de la Activación
+                    OutlinedTextField(
+                        value = state.resultadoActivacion,
+                        onValueChange = viewModel::onResultadoActivacionChanged,
+                        label = { Text("Resultado de la Activación") },
+                        placeholder = { Text("Ej: Participación confirmada / Exitosa") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+
+                    // Próximas Acciones
+                    OutlinedTextField(
+                        value = state.proximasAcciones,
+                        onValueChange = viewModel::onProximasAccionesChanged,
+                        label = { Text("Próximas Acciones") },
+                        placeholder = { Text("Ej: Enviar propuesta formal el lunes") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 2,
+                        maxLines = 4
+                    )
+                }
+            }
+
+            // 5: Observaciones
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(

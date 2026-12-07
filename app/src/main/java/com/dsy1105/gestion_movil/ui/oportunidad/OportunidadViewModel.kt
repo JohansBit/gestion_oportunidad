@@ -132,6 +132,30 @@ class OportunidadViewModel(application: Application) : AndroidViewModel(applicat
         _uiState.update { it.copy(observaciones = observaciones) }
     }
 
+    fun onOrganizacionChanged(organizacion: String) {
+        _uiState.update { it.copy(organizacion = organizacion) }
+    }
+
+    fun onContactoChanged(contacto: String) {
+        _uiState.update { it.copy(contacto = contacto) }
+    }
+
+    fun onResultadoActivacionChanged(resultadoActivacion: String) {
+        _uiState.update { it.copy(resultadoActivacion = resultadoActivacion) }
+    }
+
+    fun onProximasAccionesChanged(proximasAcciones: String) {
+        _uiState.update { it.copy(proximasAcciones = proximasAcciones) }
+    }
+
+    fun onCondicionesChanged(condiciones: String) {
+        _uiState.update { it.copy(condiciones = condiciones) }
+    }
+
+    fun onEvidenciasChanged(evidencias: String) {
+        _uiState.update { it.copy(evidencias = evidencias) }
+    }
+
     // 3. OPERACIONES DE LECTURA
 
     /**
@@ -158,6 +182,12 @@ class OportunidadViewModel(application: Application) : AndroidViewModel(applicat
                         estado = oportunidad.estado,
                         fechaActualizacion = oportunidad.fechaActualizacion,
                         observaciones = oportunidad.observaciones,
+                        organizacion = oportunidad.organizacion,
+                        contacto = oportunidad.contacto,
+                        resultadoActivacion = oportunidad.resultadoActivacion,
+                        proximasAcciones = oportunidad.proximasAcciones,
+                        condiciones = oportunidad.condiciones,
+                        evidencias = oportunidad.evidencias,
                         isGuardando = false
                     )
                 }
@@ -216,7 +246,13 @@ class OportunidadViewModel(application: Application) : AndroidViewModel(applicat
                     potencial = currentState.potencial,
                     estado = currentState.estado,
                     fechaActualizacion = fechaActual,
-                    observaciones = currentState.observaciones.trim()
+                    observaciones = currentState.observaciones.trim(),
+                    organizacion = currentState.organizacion.trim(),
+                    contacto = currentState.contacto.trim(),
+                    resultadoActivacion = currentState.resultadoActivacion.trim(),
+                    proximasAcciones = currentState.proximasAcciones.trim(),
+                    condiciones = currentState.condiciones.trim(),
+                    evidencias = currentState.evidencias.trim()
                 )
                 
                 // Guardado/Actualización en la base de datos a través del repositorio

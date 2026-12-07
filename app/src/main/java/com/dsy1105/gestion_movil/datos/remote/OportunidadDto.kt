@@ -15,6 +15,12 @@ data class OportunidadDto(
     val estado: String = "Evento identificado",
     val fechaActualizacion: String? = null,
     val observaciones: String? = null,
+    val organizacion: String = "",
+    val contacto: String = "",
+    val resultadoActivacion: String = "",
+    val proximasAcciones: String = "",
+    val condiciones: String = "",
+    val evidencias: String = "",
     val creadoporId: Long? = null,
     val responsableId: Long? = null
 ) {
@@ -31,7 +37,13 @@ data class OportunidadDto(
             potencial = this.potencial,
             estado = this.estado,
             fechaActualizacion = this.fechaActualizacion?.take(10) ?: "",
-            observaciones = this.observaciones ?: ""
+            observaciones = this.observaciones ?: "",
+            organizacion = this.organizacion,
+            contacto = this.contacto,
+            resultadoActivacion = this.resultadoActivacion,
+            proximasAcciones = this.proximasAcciones,
+            condiciones = this.condiciones,
+            evidencias = this.evidencias
         )
     }
 }
@@ -50,6 +62,12 @@ fun OportunidadEntity.toDto(creadoporId: Long? = null, responsableId: Long? = nu
         estado = this.estado,
         fechaActualizacion = null,
         observaciones = this.observaciones.ifBlank { this.descripcion },
+        organizacion = this.organizacion,
+        contacto = this.contacto,
+        resultadoActivacion = this.resultadoActivacion,
+        proximasAcciones = this.proximasAcciones,
+        condiciones = this.condiciones,
+        evidencias = this.evidencias,
         creadoporId = creadoporId,
         responsableId = responsableId
     )
