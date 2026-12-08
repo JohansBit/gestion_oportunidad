@@ -23,14 +23,19 @@ class OportunidadViewModel(application: Application) : AndroidViewModel(applicat
     // Instancia del repositorio que centraliza las operaciones de datos (Room)
     private val repository: OportunidadRepository
 
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshingState: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
     init {
         // Inicialización de la base de datos de H2 y del repositorio
         val dao = AppDataBase.getDatabase(application).oportunidadDao()
         repository = OportunidadRepository(dao)
         sincronizarOportunidades()
     }
+
     fun sincronizarOportunidades() {
         viewModelScope.launch {
+            _isRefreshing.value = true
             try {
                 repository.sincronizarConServidor()
             } catch (e: Exception) {
@@ -38,6 +43,8 @@ class OportunidadViewModel(application: Application) : AndroidViewModel(applicat
                 _uiState.update {
                     it.copy(mensajeError = "Modo sin conexión: ${e.localizedMessage}")
                 }
+            } finally {
+                _isRefreshing.value = false
             }
         }
     }
@@ -327,6 +334,27 @@ class OportunidadViewModel(application: Application) : AndroidViewModel(applicat
                     )
                 }
             }
+        }
+    }
+
+    /**
+     * Puebla instantáneamente 10 oportunidades de prueba en la BD local.
+     */
+    fun poblarDatosPrueba() {
+        viewModelScope.launch {
+            val listaMock = listOf(
+                OportunidadEntity(nombre = "Feria Tecnológica B2B", tipo = "Evento corporativo", descripcion = "Stand corporativo", prioridad = "Alta", potencial = "Alto", estado = "Participación confirmada", responsableInterno = "Supervisor", organizacion = "TechCorp", contacto = "Carlos Mena"),
+                OportunidadEntity(nombre = "Seminario Municipal", tipo = "Actividad municipal", descripcion = "Soluciones móviles", prioridad = "Media", potencial = "Medio", estado = "Propuesta enviada", responsableInterno = "Juan", organizacion = "Municipalidad", contacto = "Ana Soto"),
+                OportunidadEntity(nombre = "Expo Retail", tipo = "Feria empresarial", descripcion = "Sistema de gestión", prioridad = "Alta", potencial = "Alto", estado = "En evaluación", responsableInterno = "Supervisor", organizacion = "Retail Group", contacto = "Pedro Lira"),
+                OportunidadEntity(nombre = "Jornada Beneficios", tipo = "Jornada de beneficios", descripcion = "Convenio de software", prioridad = "Baja", potencial = "Bajo", estado = "Contacto pendiente", responsableInterno = "Juan", organizacion = "Empresas ABC", contacto = "Lucía Pérez"),
+                OportunidadEntity(nombre = "Convención Anual", tipo = "Evento corporativo", descripcion = "Patrocinio nacional", prioridad = "Alta", potencial = "Alto", estado = "Activación realizada", responsableInterno = "Supervisor", organizacion = "Ventas Pro", contacto = "Marcos Rivas"),
+                OportunidadEntity(nombre = "Feria Emprendimiento", tipo = "Feria institucional", descripcion = "Stands y networking", prioridad = "Media", potencial = "Medio", estado = "Contacto realizado", responsableInterno = "Juan", organizacion = "Corfo", contacto = "Sofia Valdés"),
+                OportunidadEntity(nombre = "Encuentro Directores TI", tipo = "Feria empresarial", descripcion = "Mesa redonda", prioridad = "Alta", potencial = "Alto", estado = "Propuesta enviada", responsableInterno = "Supervisor", organizacion = "IT Leaders", contacto = "Esteban Tapia"),
+                OportunidadEntity(nombre = "Capacitación Interna", tipo = "Actividad de trabajadores", descripcion = "Workshop de productividad", prioridad = "Baja", potencial = "Bajo", estado = "Evento identificado", responsableInterno = "Juan", organizacion = "Duoc", contacto = "RRHH"),
+                OportunidadEntity(nombre = "Activación Centro Plaza", tipo = "Activación comercial", descripcion = "Módulo de demostración", prioridad = "Media", potencial = "Medio", estado = "Participación confirmada", responsableInterno = "Supervisor", organizacion = "Centro Plaza", contacto = "Claudia Mora"),
+                OportunidadEntity(nombre = "Feria Empleabilidad", tipo = "Feria institucional", descripcion = "Stand de talento", prioridad = "Baja", potencial = "Medio", estado = "Información incompleta", responsableInterno = "Juan", organizacion = "Univ Central", contacto = "Rodrigo Silva")
+            )
+            listaMock.forEach { repository.guardar(it) }
         }
     }
 }

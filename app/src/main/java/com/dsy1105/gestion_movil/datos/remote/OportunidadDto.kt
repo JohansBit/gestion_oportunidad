@@ -21,7 +21,7 @@ data class OportunidadDto(
     val proximasAcciones: String = "",
     val condiciones: String = "",
     val evidencias: String = "",
-    val creadoporId: Long? = null,
+    val creadoPorId: Long? = null,
     val responsableId: Long? = null
 ) {
     fun toEntity(): OportunidadEntity {
@@ -48,7 +48,7 @@ data class OportunidadDto(
     }
 }
 
-fun OportunidadEntity.toDto(creadoporId: Long? = null, responsableId: Long? = null): OportunidadDto {
+fun OportunidadEntity.toDto(creadoPorId: Long? = null, responsableId: Long? = null): OportunidadDto {
     return OportunidadDto(
         id = if (this.id == 0L) null else this.id,
         nombre = this.nombre,
@@ -68,7 +68,7 @@ fun OportunidadEntity.toDto(creadoporId: Long? = null, responsableId: Long? = nu
         proximasAcciones = this.proximasAcciones,
         condiciones = this.condiciones,
         evidencias = this.evidencias,
-        creadoporId = creadoporId,
+        creadoPorId = creadoPorId,
         responsableId = responsableId
     )
 }

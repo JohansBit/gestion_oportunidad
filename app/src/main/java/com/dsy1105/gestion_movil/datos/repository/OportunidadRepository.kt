@@ -1,5 +1,6 @@
 package com.dsy1105.gestion_movil.datos.repository
 
+import android.util.Log
 import com.dsy1105.gestion_movil.datos.local.OportunidadDao
 import com.dsy1105.gestion_movil.datos.local.OportunidadEntity
 import com.dsy1105.gestion_movil.datos.local.SessionManager
@@ -11,16 +12,22 @@ class OportunidadRepository (private val dao: OportunidadDao){
     val todasLasOportunidades : Flow<List<OportunidadEntity>> = dao.obtenerTodas()
 
     suspend fun sincronizarConServidor(){
-        val response = RetrofitClient.apiService.listarOportunidades()
-        if(response.isSuccessful){
-            val remotas = response.body()?.map{it.toEntity()} ?: emptyList()
-            remotas.forEach { dao.insertar(it) }
-
+        try {
+            val response = RetrofitClient.apiService.listarOportunidades()
+            if(response.isSuccessful){
+                val remotas = response.body()?.map{it.toEntity()} ?: emptyList()
+                Log.d("OportunidadRepo", "Sincronizadas ${remotas.size} oportunidades del servidor")
+                remotas.forEach { dao.insertar(it) }
+            } else {
+                Log.e("OportunidadRepo", "Error al sincronizar: ${response.code()}")
+            }
+        } catch (e: Exception) {
+            Log.e("OportunidadRepo", "Excepción en sincronizarConServidor", e)
         }
     }
     suspend fun guardar(oportunidad: OportunidadEntity){
         val userId = SessionManager.getUserId()
-        val dto = oportunidad.toDto(creadoporId = userId, responsableId = userId)
+        val dto = oportunidad.toDto(creadoPorId = userId, responsableId = userId)
         val response = if(oportunidad.id==0L){
             RetrofitClient.apiService.crearOportunidad((dto))
         } else {

@@ -25,8 +25,10 @@ import androidx.compose.material.icons.filled.BusinessCenter
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.AddBox
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material3.Card
@@ -36,6 +38,7 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -81,22 +84,28 @@ fun ListaOportunidadesScreen(
 ) {
     // 1. Observación reactiva de la lista de oportunidades desde Room
     val listaOportunidades by viewModel.listaOportunidades.collectAsState()
+    val isRefreshing by viewModel.isRefreshingState.collectAsState()
 
-    // Estados locales para filtro de búsqueda y prioridad
+    // Estados locales para filtro de búsqueda, prioridad y estado
     var textoBusqueda by remember { mutableStateOf("") }
     var prioridadFiltro by remember { mutableStateOf("Todas") }
+    var estadoFiltro by remember { mutableStateOf("Todos") }
 
-    // Filtrado en memoria de la lista según el texto de búsqueda y prioridad seleccionada
-    val listaFiltrada = remember(listaOportunidades, textoBusqueda, prioridadFiltro) {
+    // Filtrado en memoria de la lista según el texto de búsqueda, prioridad y estado
+    val listaFiltrada = remember(listaOportunidades, textoBusqueda, prioridadFiltro, estadoFiltro) {
         listaOportunidades.filter { oportunidad ->
             val coincideTexto = oportunidad.nombre.contains(textoBusqueda, ignoreCase = true) ||
                     oportunidad.tipo.contains(textoBusqueda, ignoreCase = true) ||
-                    oportunidad.descripcion.contains(textoBusqueda, ignoreCase = true)
+                    oportunidad.descripcion.contains(textoBusqueda, ignoreCase = true) ||
+                    oportunidad.organizacion.contains(textoBusqueda, ignoreCase = true)
 
             val coincidePrioridad = prioridadFiltro == "Todas" ||
                     oportunidad.prioridad.equals(prioridadFiltro, ignoreCase = true)
 
-            coincideTexto && coincidePrioridad
+            val coincideEstado = estadoFiltro == "Todos" ||
+                    oportunidad.estado.equals(estadoFiltro, ignoreCase = true)
+
+            coincideTexto && coincidePrioridad && coincideEstado
         }
     }
 
@@ -118,6 +127,18 @@ fun ListaOportunidadesScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { viewModel.poblarDatosPrueba() }) {
+                        Icon(
+                            imageVector = Icons.Default.AddBox,
+                            contentDescription = "Poblar 10 datos de prueba"
+                        )
+                    }
+                    IconButton(onClick = { viewModel.sincronizarOportunidades() }) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Sincronizar con Servidor"
+                        )
+                    }
                     if (onNavegarAEscaner != null) {
                         IconButton(onClick = onNavegarAEscaner) {
                             Icon(
@@ -160,6 +181,10 @@ fun ListaOportunidadesScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            if (isRefreshing) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+
             // 2. Barra de búsqueda y filtros rápidos
             Column(
                 modifier = Modifier
@@ -198,6 +223,22 @@ fun ListaOportunidadesScreen(
                             selected = prioridadFiltro == prioridad,
                             onClick = { prioridadFiltro = prioridad },
                             label = { Text(prioridad) }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // Filtros por estado de gestión
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val estadosFiltroList = listOf("Todos") + OportunidadOpciones.estados
+                    items(estadosFiltroList) { estado ->
+                        FilterChip(
+                            selected = estadoFiltro == estado,
+                            onClick = { estadoFiltro = estado },
+                            label = { Text(estado) }
                         )
                     }
                 }

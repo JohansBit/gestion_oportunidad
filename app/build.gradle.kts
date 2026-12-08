@@ -9,7 +9,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.DSY1105.gestion_movil"
+        applicationId = "com.dsy1105.gestion_movil"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
